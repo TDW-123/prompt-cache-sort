@@ -1,9 +1,41 @@
 import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
 import { optimizePrompt } from '../dist/index.mjs';
 
 const require = createRequire(import.meta.url);
+
+test('cache-diff reports the first differing byte without normalizing or printing prompts', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'prompt-diff-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const left = join(dir, 'before.json');
+  const right = join(dir, 'after.json');
+  function compare(a, b) {
+    writeFileSync(left, a);
+    writeFileSync(right, b);
+    const output = execFileSync(process.execPath, ['dist/cli.mjs', 'cache-diff', left, right], { encoding: 'utf8' });
+    return JSON.parse(output);
+  }
+
+  const prompt = '{"system":"café"}';
+  assert.deepEqual(compare(prompt, '{"system":"cafè"}'), {
+    firstDiffByte: 15, leftBytes: 18, rightBytes: 18,
+  });
+  assert.equal(compare(prompt, prompt).firstDiffByte, null);
+  assert.equal(compare(prompt, `${prompt}\n`).firstDiffByte, 18);
+  assert.equal(compare(`${prompt}\n`, prompt).firstDiffByte, 18);
+  assert.equal(compare(prompt, ` ${prompt}`).firstDiffByte, 0);
+});
+
+test('cache-diff needs two files', () => {
+  const result = spawnSync(process.execPath, ['dist/cli.mjs', 'cache-diff', 'only.json'], { encoding: 'utf8' });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Usage: prompt-cache-sort cache-diff/);
+});
 
 test('produces identical prefixHash regardless of tool order, schema key order, timestamp, or RAG order', () => {
   const a = optimizePrompt({

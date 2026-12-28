@@ -40,6 +40,25 @@ console.log(result.prefixHash, result.estimatedCacheHitPct);
 const anthropicBody = result.toAnthropic();
 ```
 
+## Find where two payloads diverge
+
+```sh
+prompt-cache-sort cache-diff before.json after.json
+```
+
+This compares the files as raw bytes, including whitespace, key order and
+trailing newlines. It does not optimize the inputs or print prompt content.
+For `{"system":"café"}` and `{"system":"cafè"}` without trailing newlines:
+
+```json
+{"firstDiffByte":15,"leftBytes":18,"rightBytes":18}
+```
+
+`firstDiffByte` is zero-based. It is `null` for identical files and equals
+the shorter length when one file is a prefix of the other. Both matches and
+differences exit successfully. The offset describes the supplied files, not
+a provider's tokenization or cache boundary.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to add an optimizer pass in `src/optimizers/`.
@@ -53,7 +72,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) to add an optimizer pass in `src/optimize
 5. Add `xml-tag-sort` optimizer for `<rules>` blocks in prompts
 6. Add `json-schema-strip-descriptions` compact mode
 7. Add `markdown-table-normalizer` for stable prompt tables
-8. Add `cache-diff` CLI explaining exactly which byte broke cache parity
+8. [Compare prompt payload bytes with `cache-diff`](#find-where-two-payloads-diverge) (implemented)
 9. Add `cost-savings-estimator` comparing cached vs uncached spend
 10. Add `rag-semantic-bucket` grouping by source directory
 11. Add `ip-address-isolator` moving client IPs to `volatileVars`
