@@ -1,0 +1,22 @@
+{
+  "name": "prompt-cache-sort",
+  "version": "1.0.0",
+  "description": "Deterministic zero-dependency optimizer that canonicalizes tool schemas, system prompts, and RAG chunks to maximize Anthropic and OpenAI prompt cache hit rates.",
+  "type": "module",
+  "license": "MIT",
+  "author": "TDW-123",
+  "bin": { "prompt-cache-sort": "./dist/cli.mjs" },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.mjs", "require": "./dist/index.cjs" } },
+  "files": ["dist", "README.md", "LICENSE"],
+  "engines": { "node": ">=20.0.0" },
+  "keywords": ["prompt-caching", "anthropic", "openai", "llm", "ai", "typescript", "zero-dependency"],
+  "repository": { "type": "git", "url": "git+https://github.com/TDW-123/prompt-cache-sort.git" },
+  "homepage": "https://github.com/TDW-123/prompt-cache-sort#readme",
+  "bugs": { "url": "https://github.com/TDW-123/prompt-cache-sort/issues" },
+  "scripts": { "build": "node scripts/build.mjs", "typecheck": "tsc --noEmit", "test": "node --test tests/*.test.mjs", "bench": "node scripts/bench.mjs" },
+  "dependencies": {},
+  "devDependencies": { "@types/node": "^22.10.0", "esbuild": "^0.25.0", "typescript": "^5.7.0" }
+}
